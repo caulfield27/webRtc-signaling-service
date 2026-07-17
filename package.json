@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/caulfield27/webRtc-signaling-service#readme",
   "dependencies": {
+    "dotenv": "^17.4.2",
     "ws": "^8.18.2"
   },
   "devDependencies": {
