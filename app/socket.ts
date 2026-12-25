@@ -11,6 +11,7 @@ interface IMessage {
   streamId?: string;
   from?: string;
   to?: string;
+  isScreenSharing?: boolean;
 }
 
 function sendToAll(roomId: string | undefined, socket: WebSocket, data: unknown) {
@@ -43,6 +44,7 @@ type Room = {
     streamId: string;
     userName: string;
     socket: WebSocket;
+    isScreenSharing?: boolean;
   }[];
 };
 const rooms = new Map<string, Room>();
@@ -93,6 +95,14 @@ ws.on("connection", (socket: WebSocket) => {
         if (currentClient) {
           currentClient.streamId = parsed.from!;
           currentClient.userName = parsed.userName!;
+        }
+        sendToAll(roomId, socket, parsed);
+      } else if (type === "toggle-screen-share") {
+        // запоминаем состояние, чтобы новые участники получили его в self-joined
+        const room = rooms.get(roomId!);
+        const currentClient = room?.clients.find((c) => c.socket === socket);
+        if (currentClient) {
+          currentClient.isScreenSharing = !!parsed.isScreenSharing;
         }
         sendToAll(roomId, socket, parsed);
       } else if (type === "toggle-mute" || type === "toggle-video-off" || type === "chat-message") {
